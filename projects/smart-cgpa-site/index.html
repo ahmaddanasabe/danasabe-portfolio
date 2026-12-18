@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Smart CGPA – CGPA Calculator for SSU Students</title>
+<meta name="description" content="Free CGPA calculator, degree class roadmap and grade planner for Sokoto State University students. Works offline. Built by Danasabe Ahmad.">
+<meta name="theme-color" content="#f2f8f5">
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('sp'))document.documentElement.classList.add('nosplash');else sessionStorage.setItem('sp','1')}catch(e){}if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||4)<=2)document.documentElement.classList.add('lite')</script>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta property="og:title" content="Smart CGPA – CGPA Calculator for SSU Students"><meta property="og:description" content="Pick your grades from a dropdown, see your CGPA instantly, install the app free. By Danasabe Ahmad."><meta property="og:image" content="icons/icon-512.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#calc">Skip to calculator</a>
+<div id="splash" aria-hidden="true"><img src="icons/icon-192.png" width="88" height="88" alt=""><b>Smart CGPA</b><span>Sokoto State University</span><i class="sbar"></i></div>
+
+<header class="top">
+  <div class="brand"><img src="icons/icon-192.png" alt="" width="38" height="38"><div><strong>Smart CGPA</strong><small>Sokoto State University</small></div></div>
+  <span class="off" id="offBadge" hidden></span>
+  <button id="installBtn" class="btn gold" hidden>Install app</button>
+</header>
+<div id="mini" class="mini" aria-hidden="true"><b id="miniG">0.00</b><span id="miniC"></span></div>
+
+<main>
+<section id="calc" class="view active" role="tabpanel" aria-labelledby="t-calc" tabindex="-1">
+  <p class="greet" id="greet"></p>
+  <div class="hero" id="hero" role="region" aria-label="Your CGPA">
+    <i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>
+    <button class="who" id="who" type="button" aria-label="About the developer, Danasabe Ahmad"><span class="av"><b>DA</b><img src="ahmad.jpg" alt="" width="46" height="46" onerror="this.remove()"></span><span class="wt"><small>Designed by</small><strong>Danasabe Ahmad</strong></span></button>
+    <div class="hmain">
+      <div class="ringwrap" id="ringwrap">
+        <svg viewBox="0 0 160 160" class="ring" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#e3a72f"/></linearGradient></defs><g class="ticks" id="ticks"></g><circle class="rt" cx="80" cy="80" r="66"/><circle class="rp" id="ringP" cx="80" cy="80" r="66" stroke="url(#rg)"/></svg>
+        <div class="orbit" id="orbit" aria-hidden="true"><i></i></div>
+        <div class="rc"><b id="cgpa" class="odo" aria-hidden="true"></b><small>out of 5.00</small></div>
+      </div>
+      <div class="hinfo">
+        <div class="pill" id="klass">Pick your first grade</div>
+        <div class="kv"><div><b id="sCu">0</b><span>Units</span></div><div><b id="sQp">0</b><span>Points</span></div><div><b id="sGpa">–</b><span>Last GPA</span></div></div>
+        <div class="bar"><span id="progress"></span></div>
+        <p class="small" id="progressText"></p>
+        <button class="btn gold sm" id="shareImg" type="button">Share my CGPA card</button>
+      </div>
+    </div>
+  </div>
+  <div id="sems"></div>
+  <button class="addsem" id="addSem">+ Add new semester</button>
+</section>
+
+<section id="insights" class="view" role="tabpanel" aria-labelledby="t-insights" tabindex="-1">
+  <div class="card"><h2>Semester GPA</h2><canvas id="chart" height="200"></canvas><p class="muted small" id="chartEmpty">Pick grades on the Calculate tab and your chart appears here.</p></div>
+  <div class="card"><h2>Insights</h2><ul id="ins" class="plain"></ul></div>
+  <div class="card"><h2>Grade distribution</h2><div id="dist"></div></div>
+  <div class="card">
+    <h2>Target planner</h2>
+    <div class="grid">
+      <label>Target CGPA<input id="pTarget" type="number" step="0.01" min="0" max="5" value="4.50" inputmode="decimal"></label>
+      <label>Units still to take<input id="pRemain" type="number" min="1" value="60" inputmode="numeric"></label>
+    </div>
+    <div id="pResult" class="result"></div>
+  </div>
+  <div class="card">
+    <h2>Degree class roadmap</h2>
+    <p class="muted small">The GPA you need in your remaining units (set above) to finish in each class.</p>
+    <div id="road"></div>
+  </div>
+  <div class="card">
+    <h2>What-if simulator</h2>
+    <div class="grid">
+      <label>Next semester units<input id="wUnits" type="number" min="1" value="22" inputmode="numeric"></label>
+      <label>Expected GPA: <b id="wVal">4.00</b><input id="wGpa" type="range" min="0" max="5" step="0.05" value="4"></label>
+    </div>
+    <div id="wResult" class="result"></div>
+    <div class="scen" id="scen"></div>
+  </div>
+</section>
+
+<section id="more" class="view" role="tabpanel" aria-labelledby="t-more" tabindex="-1">
+  <div class="card">
+    <h2>Grading rules</h2>
+    <p class="muted small">Five-point scale. Rules live in <code>config.js</code>.</p>
+    <table id="gradeTable"></table>
+    <label class="wide">Repeated courses
+      <select id="policy"><option value="replace">Latest attempt replaces the old grade</option><option value="all">Count every attempt</option></select></label>
+    <p class="muted small">With "replace", a course code you enter again in a later semester (a retake) counts once, with the newest grade.</p>
+    <p class="warn">Check these rules against the current SSU handbook or your department before you rely on the result.</p>
+  </div>
+  <div class="card">
+    <h2>Statement of result</h2>
+    <div class="grid">
+      <label>Full name<input id="pName" placeholder="Your name" autocomplete="name"></label>
+      <label>Matric number<input id="pMatric" placeholder="Matric no."></label>
+      <label class="wide">Department<input id="pDept" placeholder="Computer Science"></label>
+    </div>
+    <div class="row"><button class="btn" id="printBtn">Download statement (PDF)</button></div>
+    <p class="muted small">Opens the print screen. Choose "Save as PDF". It is an unofficial personal statement.</p>
+  </div>
+  <div class="card" id="offCard">
+    <h2>Use it without data</h2>
+    <p class="muted small" id="offNote">Install the app, or download one file you can open any time and send to friends on WhatsApp. Neither needs internet after the first download.</p>
+    <div class="row"><button class="btn" id="instMore" type="button">Install app</button><button class="btn ghost" id="dlOffline" type="button">Download offline copy</button><button class="btn ghost" id="chk" type="button">Check app status</button></div>
+    <ul id="status" class="plain stat" aria-live="polite"></ul>
+  </div>
+  <div class="card">
+    <h2>Your data</h2>
+    <p class="muted small">Everything is saved on this device only. Back it up regularly.</p>
+    <div class="row"><button class="btn" id="exportBtn">Download backup</button><label class="btn ghost file">Restore backup<input type="file" id="importFile" accept=".json" hidden></label><button class="btn danger" id="resetBtn">Erase all</button></div>
+  </div>
+  <div class="card about">
+    <img src="ahmad.jpg" alt="Danasabe Ahmad" width="84" height="84">
+    <div><h2>Designed by Danasabe Ahmad</h2>
+    <p class="muted small">Computer Science student, Sokoto State University. Web developer and founder of A.M Trading Academy.</p>
+    <p class="links"><a href="tel:+2349117903687">09117903687</a> · <a href="https://wa.me/2349117903687">WhatsApp</a> · <a href="mailto:ahmaddanasabe3@gmail.com">Email</a></p></div>
+    <button class="btn gold wide" id="shareBtn">Share Smart CGPA with a friend</button>
+  </div>
+</section>
+</main>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <i class="ind" id="ind"></i>
+  <button role="tab" id="t-calc" aria-controls="calc" aria-selected="true" data-v="calc" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>Calculate</button>
+  <button role="tab" id="t-insights" aria-controls="insights" aria-selected="false" tabindex="-1" data-v="insights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M22 20H2"/></svg>Insights</button>
+  <button role="tab" id="t-more" aria-controls="more" aria-selected="false" tabindex="-1" data-v="more"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>More</button>
+</nav>
+<button id="toTop" class="totop" type="button" aria-label="Back to top"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="tt" cx="22" cy="22" r="19"/><circle class="tp" id="topP" cx="22" cy="22" r="19"/></svg><svg class="arr" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<div id="welcome" class="sheet" role="dialog" aria-modal="true" aria-labelledby="wTitle" hidden>
+  <div class="sheetbox">
+    <span class="av" style="margin-bottom:12px"><b>DA</b><img src="ahmad.jpg" alt="" width="46" height="46" onerror="this.remove()"></span>
+    <h2 id="wTitle">Welcome to Smart CGPA</h2>
+    <p class="muted small" style="margin-top:-6px">Built for SSU students by Danasabe Ahmad.</p>
+    <ol><li>Pick each course's units and grade from the dropdowns.</li><li>Watch your CGPA and degree class update instantly.</li><li>Install the app or get the offline copy to use it with no data.</li></ol>
+    <label>Your name (optional)<input id="wName" placeholder="So I can greet you" autocomplete="given-name" maxlength="40"></label>
+    <div class="row"><button class="btn" id="wGo">Start calculating</button><button class="btn ghost" id="wDl">Get offline copy</button></div>
+  </div>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="statement" aria-hidden="true"></div>
+<div id="live" class="sr" aria-live="polite" aria-atomic="true"></div>
+<div id="toast" role="status"></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
